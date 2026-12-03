@@ -1,0 +1,72 @@
+{% extends 'base.html' %}{% block title %}{{ puzzle.title if preview else puzzle.published_title }} · WordPlay Builder{% endblock %}{% block content %}<a class="back" href="{{ url_for('studio') if preview else url_for('index') }}">← {{ 'My studio' if preview else 'All puzzles' }}</a>{% if preview %}<div class="preview-banner">
+<div>
+<strong>Private draft preview</strong>
+<br>{% if draft_ready is defined and not draft_ready %}This draft still needs letters or clues. Return to the editor to finish it before publishing.{% else %}Test your puzzle below. Only you can see this draft.{% endif %}</div>
+<div class="actions">
+<a href="{{ url_for('edit',puzzle_id=puzzle.id) }}">Keep editing</a>
+<form method="post" action="{{ url_for('publish',puzzle_id=puzzle.id) }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<button class="button small" {% if draft_ready is defined and not draft_ready %}disabled{% endif %}>{{ 'Publish new edition' if puzzle.published else 'Publish puzzle' }} ↗</button>
+</form>
+</div>
+</div>{% endif %}<div class="page-heading">
+<span class="tag">{{ games[puzzle.kind].label }}{% if not preview %} · Edition {{ puzzle.version }}{% endif %}</span>
+<h1>{{ puzzle.title if preview else puzzle.published_title }}</h1>
+<p>{{ puzzle.description if preview else puzzle.published_description }}</p>
+<small>Created by {{ puzzle.username }}</small>
+</div>
+<div id="game" data-kind="{{ puzzle.kind }}" data-id="{{ puzzle.id }}" data-preview="{{ 'true' if preview else 'false' }}" data-version="{{ puzzle.version }}" data-puzzle="{{ data|tojson|forceescape }}">
+<div class="game-layout">
+<section class="panel play-panel">{% if puzzle.kind == 'ladder' %}<div class="ladder-goal">
+<strong>{{ data.start }}</strong>
+<span>→</span>
+<strong>{{ data.end }}</strong>
+</div>
+<p>Change one letter at a time. Every step must be a word. Reach the target in {{ data.limit }} moves or fewer.</p>
+<label>Your word ladder<textarea id="ladder-answer" rows="8" spellcheck="false" autocomplete="off" placeholder="{{ data.start }}&#10;…&#10;{{ data.end }}">{{ data.start }}
+</textarea>
+</label>{% elif puzzle.kind == 'crossword' %}<p id="grid-help">Fill the white squares. Click a clue to jump to its first letter. Arrow keys move around the grid.</p>
+<div class="grid-scroll">
+<div id="crossword-grid" aria-label="Crossword grid" aria-describedby="grid-help">
+</div>
+</div>{% else %}<p>{% if data.rules == 'straight-overlap' %}Find each whole target word left-to-right or going down. Click its first and last tiles. Every selected word must overlap another at a shared letter tile, forming one connected network.{% if data.endpoint_mode != 'hidden' %} The network must include ★ and F.{% else %} Find your own start and finish.{% endif %}{% else %}{% if data.endpoint_mode == 'hidden' %}Find your own start and finish.{% elif data.finish is defined %}Start at ★ and finish at F.{% else %}Start at ★.{% endif %} Spell the target words in order along one route, moving up, down, left, or right without reusing a square.{% endif %}</p>
+<div class="targets">{% for word in data.words %}<span class="chip">{{ word }}</span>{% endfor %}</div>
+<div id="maze-grid" aria-label="Word maze">
+</div>
+<div id="maze-progress" aria-live="polite">{{ "Choose any square to start your route." if data.endpoint_mode == "hidden" else "Choose the starred square to start." }}</div>
+<button id="undo" type="button" class="secondary">{{ "Undo word" if data.rules == "straight-overlap" else "Undo step" }}</button>{% endif %}<div class="play-actions">
+<button id="check" class="button">Check my answer ↗</button>
+<button id="reset" type="button" class="secondary">Start over</button>
+</div>
+<div id="result" role="status" aria-live="polite">
+</div>
+</section>
+<aside class="panel sidebar">{% if puzzle.kind == 'crossword' %}{% for direction in ['across','down'] %}<h2>{{ direction|capitalize }}</h2>
+<ol class="clues">{% for entry in data.entries if entry.direction == direction %}<li>
+<button class="clue" data-row="{{ entry.row }}" data-col="{{ entry.col }}" data-direction="{{ direction }}">
+<b>{{ entry.number }}</b> {{ entry.clue or 'Clue not written yet' }} <small>({{ entry.length }})</small>
+</button>
+</li>{% endfor %}</ol>{% endfor %}{% else %}<p class="eyebrow">PLAYING TIPS</p>
+<h2>If you get stuck</h2>
+<p>{{ 'Try a different vowel, or work backward from the target word. Every step needs to be a word in the dictionary.' if puzzle.kind == 'ladder' else ('Words read only right or down. Look for a matching letter where two words cross or share tiles.' if data.rules == 'straight-overlap' else 'The trail spells every target word back to back. The next word starts right after the last one ends.') }}</p>
+<p>There’s no time limit. You can check your answer and keep trying.</p>{% endif %}</aside>
+</div>
+</div>
+{% if not preview %}<section class="feedback-section">
+<h2>Leave feedback</h2>
+<p>Was the puzzle fun? Was anything confusing? Let the author know.</p>{% if g.user %}<form method="post" action="{{ url_for('feedback',puzzle_id=puzzle.id) }}" class="panel stack">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Your rating<select name="rating" required>
+<option value="">Choose a rating</option>{% for n in range(5,0,-1) %}<option value="{{ n }}">{{ n }} {{ 'stars' if n != 1 else 'star' }}</option>{% endfor %}</select>
+</label>
+<label>A note for the creator<textarea name="comment" maxlength="1000" rows="3" placeholder="What did you like? What would you change?">
+</textarea>
+</label>
+<button class="button">Share feedback</button>
+<small>Submitting again updates your previous feedback.</small>
+</form>{% else %}<a href="{{ url_for('login') }}">Sign in to leave feedback ↗</a>{% endif %}<div class="feedback-list">{% for f in feedback %}<article class="feedback">
+<b>{{ f.username }}</b>
+<span>★ {{ f.rating }}/5 · Edition {{ f.version }}</span>
+<p>{{ f.comment }}</p>
+</article>{% endfor %}</div>
+</section>{% endif %}{% endblock %}

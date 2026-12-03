@@ -1,0 +1,53 @@
+<div data-editor="maze" id="maze-editor" class="stack">
+  <label>Words to follow
+    <textarea name="words" rows="2" placeholder="cat car art">{{ fields.get('words','') }}</textarea>
+  </label>
+  <p class="hint">Use 2–8 different words totaling 4–36 letters. Each word must read left-to-right or down and share at least one tile with another word. The overlaps must connect all the words.</p>
+  <button type="button" class="text-button example" data-example="maze">Try an example ↗</button>
+  <label>Grid size
+    <select name="maze_size" id="maze-size">
+      {% for size in range(4,11) %}
+      <option value="{{ size }}" {% if fields.get('maze_size',6)|int == size %}selected{% endif %}>{{ size }} × {{ size }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="maze-tools">
+    <button type="button" class="secondary" id="maze-blank">New blank grid</button>
+    <button type="button" class="secondary" id="maze-generate">Generate a layout</button>
+  </div>
+  <p class="hint">These buttons replace the current grid. Generate a starting layout, or draw your own on a blank grid.</p>
+  <label>Start and finish
+    <select id="maze-endpoint-mode">
+      <option value="marked">Show designated start and finish tiles</option>
+      <option value="hidden">Let players find the start and finish</option>
+    </select>
+  </label>
+  <p class="hint">Marked start and finish tiles must lie on the connected word network. Choose them below, or let generation choose them. Hide the endpoints if you want players to discover the network themselves.</p>
+  <div class="maze-tools">
+    <button type="button" class="secondary" id="maze-start">Choose start tile</button>
+    <button type="button" class="secondary" id="maze-finish">Choose finish tile</button>
+  </div>
+  <p id="maze-endpoint-status" class="hint" aria-live="polite"></p>
+  <div class="maze-tools" role="group" aria-label="Maze editing mode">
+    <button type="button" class="secondary" id="maze-place" aria-pressed="true">Place words</button>
+    <button type="button" class="secondary" id="maze-letters" aria-pressed="false">Edit letters</button>
+  </div>
+  <label>Word to place<select id="maze-word"></select></label>
+  <label>Direction<select id="maze-direction"><option value="across">Left to right</option><option value="down">Going down</option></select></label>
+  <p id="maze-editor-help" class="hint">Choose a word and direction, then click its first tile. Overlap matching letters anywhere in the words. S and F show designated endpoints.</p>
+  <div class="maze-author-scroll">
+    <div id="maze-author-grid" data-mode="path" role="group" aria-label="Maze authoring grid" aria-describedby="maze-editor-help"></div>
+  </div>
+  <p id="maze-path-status" class="hint" aria-live="polite"></p>
+  <div class="maze-tools">
+    <button type="button" class="secondary" id="maze-path-undo">Undo placement</button>
+    <button type="button" class="secondary" id="maze-path-clear">Clear placements &amp; endpoints</button>
+    <button type="button" class="secondary" id="maze-populate">Auto-populate target words</button>
+    <button type="button" class="secondary" id="maze-fill">Fill empty squares</button>
+  </div>
+  <p class="hint">Clearing placements keeps the letters. Auto-populate tries to fit your target words without replacing existing letters, using your endpoint choices. Edit letters to change any square. Validation checks for straight words and shared tiles, not a winding letter trail. Fill empty squares adds random letters without replacing your edits.</p>
+  <button type="button" class="secondary" id="maze-validate">Validate maze</button>
+  <div id="maze-validation" role="status" aria-live="polite"></div>
+  <input type="hidden" name="maze_layout" id="maze-layout" value="{{ fields.get('maze_layout','') }}">
+  <noscript><p>JavaScript is needed for the visual editor. Without it, leaving the layout empty will generate a maze when you save.</p></noscript>
+</div>

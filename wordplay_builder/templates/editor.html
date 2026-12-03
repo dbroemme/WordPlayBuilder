@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('studio') }}">← My studio</a>
+<form method="post" class="editor stack" id="author-form" data-existing="{{ 'true' if puzzle or fields.get('title') else 'false' }}">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <section id="author-details" class="panel stack author-details">
+    <div><p class="eyebrow">PUZZLE EDITOR · DETAILS</p><h1>{{ 'Puzzle details' if puzzle else 'What are you making?' }}</h1><p>Give your puzzle a name, then open the editor. You can change these details later.</p></div>
+    <label>Puzzle type<select name="kind" id="kind" {% if puzzle %}disabled{% endif %}>{% for key, game in games.items() %}<option value="{{ key }}" {% if fields.get('kind') == key %}selected{% endif %}>{{ game.label }}</option>{% endfor %}</select></label>
+    {% if puzzle %}<input type="hidden" name="kind" value="{{ puzzle.kind }}">{% endif %}
+    <label>Title<input name="title" required minlength="3" maxlength="100" placeholder="e.g. Animals crossword" value="{{ fields.get('title','') }}"></label>
+    <label>Description (optional)<textarea name="description" maxlength="1000" rows="3" placeholder="What should players know before they start?">{{ fields.get('description','') }}</textarea></label>
+    <p class="hint">Drafts are private. Publishing makes a separate edition for other people to play.</p>
+    <button type="button" class="button" id="author-continue">Open editor →</button>
+  </section>
+  <div id="author-workspace" class="stack">
+    <div class="workspace-heading"><div><p class="eyebrow" id="author-game-label">PUZZLE EDITOR</p><h1 id="author-puzzle-name">Your puzzle</h1></div><button type="button" class="secondary" id="author-edit-details">Edit name & description</button></div>
+    {% include 'crossword_editor.html' %}
+    <section data-editor="ladder" class="panel stack simple-game-editor">
+      <h2>Words and rules</h2>
+      <label>Start word<input name="start" maxlength="8" placeholder="cold" value="{{ fields.get('start','') }}"></label>
+      <label>Target word<input name="end" maxlength="8" placeholder="warm" value="{{ fields.get('end','') }}"></label>
+      <label>Maximum moves<input type="number" name="limit" min="1" max="12" value="{{ fields.get('limit',8) }}"></label>
+      <p class="hint">Change one letter per move. Use equal-length words of 2–8 letters. We’ll check that a solution exists.</p>
+      <button type="button" class="text-button example" data-example="ladder">Try an example ↗</button>
+    </section>
+    <section class="panel maze-editor-panel" id="maze-editor-panel">{% include 'maze_editor.html' %}</section>
+    <div class="save-bar workspace-save"><span id="author-save-status" role="status" aria-live="polite">Saving a draft won’t change the published edition.</span><div class="actions"><button class="secondary" name="intent" value="save" id="author-save-draft">Save draft</button><button class="button" name="intent" value="preview">Save & preview ↗</button></div></div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='author-editor.js') }}"></script>
+<script defer src="{{ url_for('static', filename='crossword-editor.js') }}"></script>
+<script defer src="{{ url_for('static', filename='maze-editor.js') }}"></script>
+{% endblock %}

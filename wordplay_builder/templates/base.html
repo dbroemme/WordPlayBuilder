@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ session.csrf }}">
+<title>{% block title %}WordPlay Builder · Make and share word games{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script defer src="{{ url_for('static', filename='app.js') }}">
+</script>
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<header>
+<a class="brand" href="{{ url_for('index') }}">
+<span class="brand-icon">W</span> WordPlay Builder<span class="brand-dot">.</span>
+</a>
+<nav aria-label="Main navigation">
+<a href="{{ url_for('index') }}">Explore</a>{% if g.user %}<a href="{{ url_for('studio') }}">My studio</a>
+<span class="username">{{ g.user.username }}</span>
+<form method="post" action="{{ url_for('logout') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<button class="text-button">Sign out</button>
+</form>{% else %}<a href="{{ url_for('login') }}">Sign in</a>
+<a class="button small" href="{{ url_for('register') }}">Create an account</a>{% endif %}</nav>
+</header>
+<main>{% for message in get_flashed_messages() %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer>
+<span>WordPlay Builder</span>
+<span>Crosswords, word ladders, and word mazes</span>
+</footer>
+</body>
+</html>

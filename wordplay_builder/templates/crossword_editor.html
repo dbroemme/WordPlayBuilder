@@ -1,0 +1,42 @@
+<section data-editor="crossword" id="crossword-editor" class="stack">
+  <div class="crossword-toolbar">
+    <div class="crossword-size">
+      <label>Rows<input id="crossword-rows" type="number" min="3" max="25" value="7"></label>
+      <label>Columns<input id="crossword-cols" type="number" min="3" max="25" value="7"></label>
+      <button type="button" class="secondary" id="crossword-resize">Resize board</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" id="crossword-block">Toggle block</button>
+      <button type="button" class="secondary" id="crossword-undo">Undo</button>
+      <button type="button" class="secondary" id="crossword-redo">Redo</button>
+      <label class="crossword-zoom">Cell size<input id="crossword-zoom" type="range" min="28" max="60" value="44"></label>
+      <button type="button" class="secondary" id="crossword-check">Check puzzle</button>
+    </div>
+  </div>
+  <p class="hint">Type letters directly into the board. Double-click a square to block or unblock it. Arrow keys move between squares; Enter switches across/down. Use Toggle block or # from the keyboard as well.</p>
+  <div class="crossword-workbench">
+    <section class="crossword-board-panel panel">
+      <div class="crossword-board-heading"><h2>Your board</h2><span id="crossword-position" class="hint" aria-live="polite"></span></div>
+      <p id="crossword-active-word" class="crossword-active-word" aria-live="polite">Select a square to start.</p>
+      <div class="crossword-board-scroll"><div id="crossword-author-grid" role="group" aria-label="Crossword authoring board"></div></div>
+      <div id="crossword-validation" role="status" aria-live="polite"></div>
+      <p class="hint">Empty and unfinished boards can be saved as private drafts. Publishing requires dictionary words and a clue for every across/down entry.</p>
+    </section>
+    <aside class="crossword-clue-panel panel" aria-label="Crossword clues">
+      <div class="section-heading"><h2>Clues</h2><span id="crossword-clue-count" class="hint" aria-live="polite"></span></div>
+      <p class="hint">Every run of two or more open squares gets a clue. Click a number to jump to that word. Clues stay with their starting square when you edit the board; review them if an answer changes.</p>
+      <div class="crossword-clue-columns">
+        <section><h3>Across</h3><div id="crossword-across" class="crossword-clue-list"></div></section>
+        <section><h3>Down</h3><div id="crossword-down" class="crossword-clue-list"></div></section>
+      </div>
+    </aside>
+  </div>
+  <details class="panel crossword-generator">
+    <summary>Start from a word list instead</summary>
+    <p class="hint">Generate a starting board, then edit its squares and clues above. This replaces the current board; Undo will restore it.</p>
+    <label>Words and clues<textarea name="entries" rows="5" placeholder="CAT | A pet that purrs&#10;CAR | A vehicle&#10;ART | Painting or sculpture">{{ fields.get('entries','') }}</textarea></label>
+    <div class="actions"><button type="button" class="secondary" id="crossword-generate">Generate board</button><button type="button" class="text-button" id="crossword-example">Load an example board</button></div>
+  </details>
+  <input type="hidden" name="crossword_layout" id="crossword-layout" value="{{ fields.get('crossword_layout','') }}">
+  <noscript><p>The visual board needs JavaScript. The word-list generator can still be used by entering words and clues and saving.</p></noscript>
+</section>

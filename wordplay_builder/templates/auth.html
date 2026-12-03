@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block content %}<section class="auth-panel">
+<p class="eyebrow">WORDPLAY BUILDER</p>
+<h1>{{ 'Create an account' if registering else 'Welcome back' }}</h1>
+<p>{{ 'Create an account to publish puzzles and share feedback.' if registering else 'Sign in to work on your puzzles or leave feedback.' }}</p>
+<form method="post" class="stack">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Username<input name="username" required minlength="3" maxlength="30" autocomplete="username" value="{{ request.form.get('username','') }}">
+</label>
+<label>Password<input type="password" name="password" required minlength="{{ 10 if registering else 1 }}" maxlength="128" autocomplete="{{ 'new-password' if registering else 'current-password' }}">
+</label>{% if registering %}<small>Use at least 10 characters. No email address needed.</small>{% endif %}<button class="button">{{ 'Create account' if registering else 'Sign in' }} ↗</button>
+</form>
+<p>
+<a href="{{ url_for('login' if registering else 'register') }}">{{ 'Already have an account? Sign in' if registering else 'New here? Create an account' }}</a>
+</p>
+</section>{% endblock %}

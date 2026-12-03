@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading">
+<p class="eyebrow">MY STUDIO</p>
+<h1>Your puzzles</h1>
+<p>Create a puzzle, test your draft, and publish it when it’s ready.</p>
+</div>
+<div class="type-picker">{% for key, game in games.items() %}<a class="type-card" href="{{ url_for('edit',kind=key) }}">
+<span>＋</span>
+<h3>{{ game.label }}</h3>
+<p>{{ {'crossword':'Write clues and connect the answers.','ladder':'Choose two words to connect one letter at a time.','maze':'Hide a path through a grid of letters.'}[key] }}</p>
+</a>{% endfor %}</div>
+<h2>Saved puzzles</h2>
+<div class="studio-list">{% for p in puzzles %}<article class="studio-row">
+<div>
+<span class="tag">{{ games[p.kind].label }} · {{ 'Published · edition ' ~ p.version if p.published else 'Draft' }}</span>
+<h3>{{ p.title }}</h3>
+</div>
+<div class="actions">
+<a href="{{ url_for('edit',puzzle_id=p.id) }}">Edit draft</a>
+<a href="{{ url_for('preview',puzzle_id=p.id) }}">Preview</a>{% if p.published %}<a href="{{ url_for('play',puzzle_id=p.id) }}">Play live ↗</a>
+<form method="post" action="{{ url_for('unpublish',puzzle_id=p.id) }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<button class="text-button">Unpublish</button>
+</form>{% endif %}</div>
+</article>{% else %}<div class="empty">
+<h3>You haven’t saved any puzzles yet</h3>
+<p>Choose a puzzle type above to get started.</p>
+</div>{% endfor %}</div>{% endblock %}

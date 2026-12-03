@@ -1,0 +1,65 @@
+{% extends 'base.html' %}{% block content %}
+<section class="hero">
+<div>
+<p class="eyebrow">WORD GAMES TO MAKE AND SHARE</p>
+<h1>Make a puzzle.<br>See who can <em>solve it.</em>
+</h1>
+<p class="lede">Build a crossword, a word ladder, or a word maze. Publish it for others to play, or try a puzzle someone else has made.</p>
+<a class="button" href="{{ url_for('edit') }}">Create a puzzle <span>↗</span>
+</a>
+<span class="aside">Save a draft and try it before publishing.</span>
+</div>
+<div class="hero-art" aria-hidden="true">
+<div class="tile-row">
+<b>W</b>
+<b>O</b>
+<b>R</b>
+<b>D</b>
+</div>
+<div class="tile-row offset">
+<b>P</b>
+<b>L</b>
+<b>A</b>
+<b>Y</b>
+</div>
+<span class="art-note">What will you make?</span>
+<span class="spark">✳</span>
+</div>
+</section>
+<section>
+<div class="section-heading">
+<div>
+<p class="eyebrow">PUBLISHED PUZZLES</p>
+<h2>Find a puzzle to play</h2>
+</div>
+<span class="count">{{ puzzles|length }} published puzzles</span>
+</div>
+<div class="filters">
+<a class="chip {% if not selected %}active{% endif %}" href="{{ url_for('index') }}">All puzzles</a>{% for key, game in games.items() %}<a class="chip {% if selected == key %}active{% endif %}" href="{{ url_for('index',kind=key) }}">{{ game.label }}s</a>{% endfor %}</div>
+<div class="cards">{% for p in puzzles %}<a class="puzzle-card {{ p.kind }}" href="{{ url_for('play', puzzle_id=p.id) }}">
+<div class="card-art">{% if p.kind == 'crossword' %}▦{% elif p.kind == 'ladder' %}A → Z{% else %}↳ ↱{% endif %}</div>
+<div class="card-body">
+<span class="tag">{{ games[p.kind].label }}</span>
+<h3>{{ p.published_title }}</h3>
+<p>{{ p.published_description or 'Open this puzzle to play.' }}</p>
+<div class="card-bottom">
+<span>by {{ p.username }}</span>
+<span>{{ ('★ ' ~ p.rating) if p.rating else 'No ratings yet' }} ↗</span>
+</div>
+</div>
+</a>{% else %}<div class="empty">
+<span class="empty-icon">✳</span>
+<h3>No puzzles here yet</h3>
+<p>Create a crossword, word ladder, or word maze. It will appear here after you publish it.</p>
+<a href="{{ url_for('edit') }}" class="button">Create a puzzle</a>
+</div>{% endfor %}</div>
+</section>
+<section class="callout">
+<span>✎</span>
+<div>
+<h2>Want to make your own?</h2>
+<p>Choose a game, add your words, and try it out before sharing it.</p>
+</div>
+<a href="{{ url_for('studio') }}" class="button light">Open your studio ↗</a>
+</section>
+{% endblock %}
